@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>节奏 vs 律动 · 8 拍听觉实验室</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12161d; --panel2:#171c25; --line:#232a35;
+    --text:#e8ecf3; --muted:#8b95a7;
+    --orange:#ff7a45; --cyan:#4cc9f0; --yellow:#ffd166; --green:#7ee787;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    font-size:15.5px; line-height:1.75;
+  }
+  .wrap{max-width:1060px; margin:0 auto; padding:24px 20px 56px}
+  a{color:var(--cyan); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .back{font-size:13px; color:var(--muted)}
+  .kicker{color:var(--orange); font-size:13px; letter-spacing:.18em; text-transform:uppercase; margin-top:18px}
+  h1{font-size:44px; line-height:1.15; margin:8px 0 10px}
+  h1 em{font-style:normal; color:var(--orange)}
+  .lead{color:var(--muted); max-width:760px; margin:0 0 8px}
+
+  section{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px;
+    padding:28px; margin-bottom:20px;
+  }
+  h2{font-size:22px; margin:0 0 4px; display:flex; gap:10px; align-items:center}
+  h2 .num{
+    font-size:13px; color:var(--bg); background:var(--orange); width:26px; height:26px;
+    border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-weight:700; flex:none;
+  }
+  h3{font-size:16px; margin:22px 0 10px}
+  .sub{color:var(--muted); font-size:14.5px; margin:0 0 18px}
+
+  .grid2{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:18px}
+  .card h4{margin:0 0 6px; font-size:16px}
+  .card p{margin:0; color:var(--muted); font-size:14px}
+  .card .q{color:var(--yellow); font-size:13px; display:block; margin-top:8px}
+  .card.rhythm{border-top:3px solid var(--cyan)}
+  .card.groove{border-top:3px solid var(--orange)}
+
+  .note{border-left:3px solid var(--cyan); background:rgba(76,201,240,.06); padding:14px 16px; border-radius:0 12px 12px 0; font-size:14px; color:#c7d2e2; margin-top:16px}
+  .note.warn{border-left-color:var(--orange); background:rgba(255,122,69,.07)}
+  .note b{color:var(--text)}
+
+  /* Lab */
+  .lab{background:linear-gradient(180deg,#151a23,#11151c); border:1px solid var(--line); border-radius:18px; padding:22px; margin-top:8px}
+  .controls{display:flex; flex-wrap:wrap; gap:18px; align-items:center}
+  .play{
+    font-family:inherit; font-size:15px; font-weight:600; color:#16110d;
+    background:var(--orange); border:none; border-radius:12px; padding:10px 22px; cursor:pointer;
+    min-width:104px; transition:transform .12s ease, background .2s;
+  }
+  .play:hover{transform:translateY(-1px)}
+  .play.on{background:var(--cyan)}
+  .slider{display:flex; flex-direction:column; gap:2px; font-size:12.5px; color:var(--muted); min-width:170px}
+  .slider b{color:var(--text); font-weight:600}
+  input[type=range]{accent-color:var(--orange); cursor:pointer; width:100%}
+  .presets{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .preset{
+    font-family:inherit; font-size:13px; color:var(--text); background:var(--panel2);
+    border:1px solid var(--line); border-radius:999px; padding:6px 14px; cursor:pointer;
+  }
+  .preset:hover{border-color:var(--muted)}
+  .preset.active{border-color:var(--orange); color:var(--orange); background:rgba(255,122,69,.08)}
+  .layers{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:14px; font-size:13.5px; color:var(--muted)}
+  .layers label{display:flex; gap:7px; align-items:center; cursor:pointer; user-select:none}
+  .layers input{accent-color:var(--orange)}
+
+  .stage{margin-top:18px; display:flex; flex-direction:column; align-items:center; gap:14px}
+  .beats{display:grid; grid-template-columns:repeat(8,1fr); gap:6px; width:100%; max-width:640px}
+  .beat{
+    aspect-ratio:1/1; border-radius:12px; border:1px solid var(--line);
+    background:var(--panel2); display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:clamp(15px,3vw,20px); color:var(--muted);
+    transition:transform .06s ease, background .06s, border-color .06s, color .06s;
+  }
+  .beat.down{color:var(--orange)}
+  .beat.active{background:var(--orange); border-color:var(--orange); color:#16110d; transform:scale(1.08)}
+  .beat.down.active{background:var(--yellow); border-color:var(--yellow)}
+
+  canvas#dancer{width:100%; max-width:220px; display:block}
+  .hint{font-size:13.5px; color:var(--yellow); text-align:center; margin:0; min-height:22px}
+
+  /* Layers table */
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:14px}
+  table{width:100%; border-collapse:collapse; font-size:14.2px; min-width:560px}
+  th{text-align:left; color:var(--muted); font-weight:500; font-size:12.5px; padding:11px 14px; border-bottom:1px solid var(--line); background:var(--panel2); white-space:nowrap}
+  td{padding:11px 14px; border-bottom:1px solid rgba(35,42,53,.65); vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td:first-child{white-space:nowrap; font-weight:600}
+
+  ul.check{list-style:none; padding:0; margin:8px 0 0}
+  ul.check li{padding-left:26px; position:relative; margin-bottom:7px; font-size:14.5px}
+  ul.check li::before{content:"✓"; position:absolute; left:0; color:var(--green); font-weight:700}
+
+  .days{display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-top:12px}
+  .day{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+  .day b{display:block; color:var(--cyan); font-size:12.5px}
+  .day span{font-size:13.5px; color:var(--muted)}
+
+  .footer{color:var(--muted); font-size:13px; text-align:center; padding:6px 0 0}
+  .footer b{color:var(--text)}
+  @media (max-width:720px){
+    h1{font-size:34px}
+    section{padding:20px; border-radius:16px}
+    .wrap{padding:16px 14px 40px}
+    .beat{border-radius:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back" href="index.html">← 返回街舞速查页</a>
+  <div class="kicker">Rhythm vs Groove · 0→1</div>
+  <h1>节奏 <em>≠</em> 律动</h1>
+  <p class="lead">
+    节奏是时间的<strong>网格</strong>：什么时候响、响几下、每下多长。律动是网格上的<strong>力</strong>：重音落在哪、音色怎么咬、循环怎么推着你动。
+    下面这个实验室，把同一个 8 拍网格一层一层加上去，你能亲耳听到「律动」是怎么长出来的。
+  </p>
+
+  <section>
+    <h2><span class="num">1</span>先把两个词分开</h2>
+    <div class="grid2">
+      <div class="card rhythm">
+        <h4>节奏 Rhythm：时间的骨架</h4>
+        <p>拍子、速度（BPM）、音符的长短与强弱位置。它可以数出来、写下来、用节拍器校准。</p>
+        <span class="q">回答的问题：什么时候响？响几下？</span>
+      </div>
+      <div class="card groove">
+        <h4>律动 Groove：骨架上的肌肉</h4>
+        <p>重音怎么分布、音色怎么咬、音符之间有没有「晃」、这个循环有没有推着你走。它只能感知，但可以被拆开训练。</p>
+        <span class="q">回答的问题：为什么我会想跟着动？</span>
+      </div>
+    </div>
+
+    <div class="note warn">
+      <b>最关键的一句话：</b>节奏可以被量化，律动恰恰活在量化之外——重音的分布、音色的轻重、微小的时差，以及「每一下都要有回弹」的循环感。
+      同一份鼓谱，鼓机打出来「准但木」，鼓手打出来「准且活」，差的这点东西就是律动。
+    </div>
+
+    <div class="note">
+      <b>为什么你以前听不懂：</b>因为「律动」不是单一元素，而是复合效果。教学常常跳过拆解，直接让你「去感受」，当然感受不到。正确的顺序是：拍 → 小节 → 重音 → 细分 → 切分 → 摇摆 → 完整律动。
+    </div>
+  </section>
+
+  <section id="lab">
+    <h2><span class="num">2</span>8 拍实验室：边听边看</h2>
+    <p class="sub">点击播放，从「纯节奏」开始，然后按顺序点四个预设。每个预设听 8–16 秒，注意身体有没有开始想动。</p>
+
+    <div class="lab">
+      <div class="controls">
+        <button class="play" id="playBtn">▶ 播放</button>
+        <div class="slider">
+          <label>速度 <b id="bpmVal">92</b> BPM</label>
+          <input id="bpm" type="range" min="70" max="120" step="1" value="92">
+        </div>
+        <div class="slider">
+          <label>摇摆 <b id="swingVal">直</b></label>
+          <input id="swing" type="range" min="0" max="100" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="presets" id="presets">
+        <button class="preset active" data-preset="rhythm">① 纯节奏</button>
+        <button class="preset" data-preset="accent">② 加重拍</button>
+        <button class="preset" data-preset="sync">③ 加切分</button>
+        <button class="preset" data-preset="swing">④ 摇摆律动</button>
+      </div>
+
+      <div class="layers">
+        <label><input type="checkbox" id="l-click" checked> 节拍器（数拍）</label>
+        <label><input type="checkbox" id="l-hat"> Hi-hat（8 分）</label>
+        <label><input type="checkbox" id="l-kick"> 底鼓 Kick</label>
+        <label><input type="checkbox" id="l-snare"> 军鼓 Snare（2/4/6/8）</label>
+        <label><input type="checkbox" id="l-sync"> 切分 Kick（拍与拍之间）</label>
+      </div>
+
+      <div class="stage">
+        <div class="beats" id="beats"></div>
+        <canvas id="dancer"></canvas>
+        <p class="hint" id="hint">听每拍一下，1 和 5 更重。跟着数 1–8，脚或头跟着点。</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>建议听法：</b>先用「纯节奏」把 1–8 数稳；再加「加重拍」，听军鼓落在 2、4、6、8；再加「Hi-hat」，身体开始有上下；然后「切分」，听底鼓跑到拍与拍之间；最后拉「摇摆」，同样的音符变成前长后短。整套下来，你就把律动拆完了。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>听觉拆解：律动的 5 层</h2>
+    <p class="sub">音乐里和舞蹈里，听的是同五层，只是训练动作不同。</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>层</th><th>听什么</th><th>音乐里</th><th>身体怎么练</th></tr></thead>
+        <tbody>
+          <tr><td>1 拍</td><td>稳定的脉冲</td><td>底鼓/节拍器，每拍一下</td><td>脚跟着点地，不找「1」，先找稳定</td></tr>
+          <tr><td>2 小节 / 8 拍</td><td>4 拍一组的循环</td><td>4/4 拍，两小节 = 8 拍</td><td>数 1–8，重拍拍手（1、5）</td></tr>
+          <tr><td>3 重音 / backbeat</td><td>哪一下更「响」</td><td>军鼓通常落在 2、4（每小节）</td><td>手拍 2/4/6/8，脚继续踩 1–8</td></tr>
+          <tr><td>4 细分</td><td>一拍里面切几刀</td><td>8 分音符「1 & 2 &」、16 分「1 e & a」</td><td>脚尖/手指打细分，身体先不动</td></tr>
+          <tr><td>5 切分 / 摇摆</td><td>音符跑到拍之间、前长后短</td><td>syncopation、swing</td><td>在「and」上拍手；身体左右晃</td></tr>
+          <tr><td>= 律动</td><td>整体想不想动</td><td>以上全部 + 音色 + 微时序</td><td>持续 bounce，10 分钟不换动作</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <b>舞蹈里的对应：</b>「节奏感」= 你能不能踩准；「律动」= 你有没有持续的循环（bounce、重心来回、动作之间的弹性）。踩点很准但没有循环，看起来就是「广播体操」；有循环但偶尔抢拍，至少身体是活的。两样都要练，先把循环练出来，再校准拍子。
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>7 天，每天 10 分钟</h2>
+    <p class="sub">不用乐器、不用乐理书，只需要一首你喜欢的歌和一个节拍器（手机 App 即可）。</p>
+    <div class="days">
+      <div class="day"><b>DAY 1 · 找拍</b><span>放歌，脚跟着点头。不找「1」，先找稳定。</span></div>
+      <div class="day"><b>DAY 2 · 数 8 拍</b><span>1–8 循环数，1 和 5 拍手加重。</span></div>
+      <div class="day"><b>DAY 3 · 分层听</b><span>只听底鼓 → 只听军鼓 → 只听 hi-hat。</span></div>
+      <div class="day"><b>DAY 4 · 细分</b><span>「1 &amp; 2 &amp;」用脚尖打 8 分。</span></div>
+      <div class="day"><b>DAY 5 · 切分</b><span>在「and」上拍手，感受被推一下。</span></div>
+      <div class="day"><b>DAY 6 · 身体循环</b><span>bounce 每拍一次，10 分钟不换动作。</span></div>
+      <div class="day"><b>DAY 7 · 复盘</b><span>录 30 秒：拍准吗？身体有循环吗？</span></div>
+    </div>
+
+    <h3>自测：这 6 条能做到几条？</h3>
+    <ul class="check">
+      <li>放一首没听过的歌，10 秒内能用脚找到稳定的拍。</li>
+      <li>数 1–8 三十秒不跑偏，停下来还在「1」上。</li>
+      <li>能指出军鼓落在第几拍（2、4、6、8）。</li>
+      <li>能听出「直」和「摇摆」的区别。</li>
+      <li>身体能连续 bounce 一分钟不断、不憋气。</li>
+      <li>换一首歌，不需要重新「找拍」。</li>
+    </ul>
+
+    <h3>四个常见误区</h3>
+    <div class="grid2">
+      <div class="card"><h4>律动 = 动作大？</h4><p>不是。律动是持续的小循环，幅度可以很小。大动作反而容易丢重心。</p></div>
+      <div class="card"><h4>节奏感是天生的？</h4><p>不是。它是「听觉判断 + 动作同步」的能力，可以靠上面这些练习提高。</p></div>
+      <div class="card"><h4>数拍是死记？</h4><p>数拍是脚手架。先用嘴数，熟练后交给身体，最后连数都不用数。</p></div>
+      <div class="card"><h4>蹦得高就有律动？</h4><p>不是。律动看的是「循环是否连续」，不是单次发力的高度。</p></div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <b>节奏 vs 律动 · 8 拍实验室</b> · 本地静态页 · 声音由浏览器实时合成，无需联网<br>
+    提示：页面需要点击「播放」才会出声；手机外放也能听清底鼓和军鼓。
+  </div>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var COL = { bg:'#0f1117', guide:'#2a3240', body:'#e9edf4', shade:'#9aa5b8', orange:'#ff7a45' };
+
+  var state = {
+    playing: false, bpm: 92, swing: 0,
+    layers: { click: true, hat: false, kick: false, snare: false, sync: false }
+  };
+
+  var audio = null, master = null, noiseBuf = null;
+  var startTime = 0, nextSlotTime = 0, nextSlotIndex = 0, timer = null, raf = null;
+
+  var playBtn = document.getElementById('playBtn');
+  var bpmEl = document.getElementById('bpm');
+  var bpmVal = document.getElementById('bpmVal');
+  var swingEl = document.getElementById('swing');
+  var swingVal = document.getElementById('swingVal');
+  var hintEl = document.getElementById('hint');
+  var beatsEl = document.getElementById('beats');
+  var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.preset'));
+  var boxes = {
+    click: document.getElementById('l-click'),
+    hat: document.getElementById('l-hat'),
+    kick: document.getElementById('l-kick'),
+    snare: document.getElementById('l-snare'),
+    sync: document.getElementById('l-sync')
+  };
+
+  // ---------- 声音合成 ----------
+  function ensureAudio(){
+    if(!audio){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      audio = new AC();
+      master = audio.createGain();
+      master.gain.value = 0.9;
+      var comp = audio.createDynamicsCompressor();
+      comp.threshold.value = -12;
+      comp.ratio.value = 3;
+      master.connect(comp);
+      comp.connect(audio.destination);
+      noiseBuf = makeNoise();
+    }
+    if(audio.state === 'suspended') audio.resume();
+  }
+
+  function makeNoise(){
+    var len = Math.floor(audio.sampleRate * 0.3);
+    var buf = audio.createBuffer(1, len, audio.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function env(g, t, peak, attack, decay){
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  }
+
+  function click(t, accent){
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(accent ? 1500 : 1000, t);
+    env(g, t, accent ? 0.32 : 0.16, 0.001, 0.05);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 0.08);
+  }
+
+  function kick(t){
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    env(g, t, 0.9, 0.002, 0.22);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 0.3);
+  }
+
+  function snare(t){
+    var src = audio.createBufferSource();
+    src.buffer = noiseBuf;
+    var bp = audio.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.9;
+    var g = audio.createGain();
+    env(g, t, 0.5, 0.001, 0.14);
+    src.connect(bp); bp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + 0.2);
+
+    var o = audio.createOscillator(), og = audio.createGain();
+    o.type = 'triangle'; o.frequency.value = 190;
+    env(og, t, 0.22, 0.001, 0.07);
+    o.connect(og); og.connect(master);
+    o.start(t); o.stop(t + 0.12);
+  }
+
+  function hat(t, isOff){
+    var src = audio.createBufferSource();
+    src.buffer = noiseBuf;
+    var hp = audio.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 7000;
+    var g = audio.createGain();
+    env(g, t, isOff ? 0.07 : 0.12, 0.001, 0.03);
+    src.connect(hp); hp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + 0.06);
+  }
+
+  // ---------- 调度：8 拍 = 16 个八分音符槽 ----------
+  function schedule(){
+    var beatDur = 60 / state.bpm;
+    while(nextSlotTime < audio.currentTime + 0.2){
+      var rel = nextSlotIndex % 16;
+      var beat = rel >> 1;
+      var isOff = (rel % 2) === 1;
+      var swingOffset = isOff ? (state.swing / 100) * 0.17 * beatDur : 0;
+      playSlot(rel, beat, isOff, nextSlotTime + swingOffset);
+      nextSlotIndex++;
+      nextSlotTime += beatDur / 2;
+    }
+  }
+
+  function playSlot(rel, beat, isOff, t){
+    var L = state.layers;
+    if(L.click && !isOff) click(t, beat === 0 || beat === 4);
+    if(L.hat) hat(t, isOff);
+    if(L.kick && !isOff && (beat === 0 || beat === 4)) kick(t);
+    if(L.sync && isOff && (beat === 2 || beat === 6)) kick(t);
+    if(L.snare && !isOff && (beat % 2 === 1)) snare(t);
+  }
+
+  function start(){
+    ensureAudio();
+    state.playing = true;
+    startTime = audio.currentTime + 0.12;
+    nextSlotTime = startTime;
+    nextSlotIndex = 0;
+    clearInterval(timer);
+    timer = setInterval(schedule, 25);
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(draw);
+    playBtn.textContent = '■ 停止';
+    playBtn.classList.add('on');
+  }
+
+  function stop(){
+    state.playing = false;
+    clearInterval(timer); timer = null;
+    cancelAnimationFrame(raf); raf = null;
+    playBtn.textContent = '▶ 播放';
+    playBtn.classList.remove('on');
+    setActiveBeat(-1);
+    drawFigure(0);
+  }
+
+  function restart(){
+    if(state.playing){
+      clearInterval(timer); timer = null;
+      cancelAnimationFrame(raf); raf = null;
+      start();
+    }
+  }
+
+  // ---------- 视觉：8 拍格子 + 身体 bounce ----------
+  for(var i = 0; i < 8; i++){
+    var d = document.createElement('div');
+    d.className = 'beat' + (i % 4 === 0 ? ' down' : '');
+    d.textContent = String(i + 1);
+    beatsEl.appendChild(d);
+  }
+  var beatEls = Array.prototype.slice.call(beatsEl.children);
+
+  function setActiveBeat(b){
+    for(var i = 0; i < beatEls.length; i++){
+      beatEls[i].classList.toggle('active', i === b);
+    }
+  }
+
+  var canvas = document.getElementById('dancer');
+  var c2d = canvas.getContext('2d');
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var CW = 240, CH = 260;
+  canvas.width = CW * DPR;
+  canvas.height = CH * DPR;
+  canvas.style.aspectRatio = CW + ' / ' + CH;
+  c2d.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  function dot(x, y, r, c){
+    c2d.fillStyle = c;
+    c2d.beginPath();
+    c2d.arc(x, y, r, 0, Math.PI * 2);
+    c2d.fill();
+  }
+  function seg(x0, y0, x1, y1, w, c){
+    c2d.strokeStyle = c;
+    c2d.lineWidth = w;
+    c2d.lineCap = 'round';
+    c2d.beginPath();
+    c2d.moveTo(x0, y0);
+    c2d.lineTo(x1, y1);
+    c2d.stroke();
+  }
+  function ring(x, y, r, w, c){
+    c2d.strokeStyle = c;
+    c2d.lineWidth = w;
+    c2d.beginPath();
+    c2d.arc(x, y, r, 0, Math.PI * 2);
+    c2d.stroke();
+  }
+
+  function drawFigure(phase){
+    c2d.clearRect(0, 0, CW, CH);
+
+    seg(30, 240, 210, 240, 2, COL.guide);
+    for(var x = 44; x <= 196; x += 24) dot(x, 240, 1.5, COL.guide);
+
+    var drop = 16 * (0.5 + 0.5 * Math.cos(2 * Math.PI * phase));
+    var hipX = 120, hipY = 158 + drop;
+    var shY = 104 + drop;
+    var headY = 76 + drop;
+    var kneeY = (hipY + 238) / 2;
+    var out = 11 + drop * 0.45;
+    var kneeL = [111 - out, kneeY], kneeR = [129 + out, kneeY];
+    var footL = [102, 238], footR = [138, 238];
+    var handL = [94, 148 + drop * 0.45], handR = [146, 148 + drop * 0.45];
+
+    seg(hipX, hipY, kneeL[0], kneeL[1], 7, COL.shade);
+    seg(kneeL[0], kneeL[1], footL[0], footL[1], 7, COL.body);
+    seg(hipX, hipY, kneeR[0], kneeR[1], 7, COL.shade);
+    seg(kneeR[0], kneeR[1], footR[0], footR[1], 7, COL.body);
+    dot(footL[0], footL[1], 4, COL.body);
+    dot(footR[0], footR[1], 4, COL.body);
+
+    seg(hipX, hipY, 120, shY, 9, COL.body);
+    seg(105, shY, 135, shY, 5, COL.body);
+    seg(106, shY + 3, handL[0], handL[1], 6, COL.shade);
+    seg(134, shY + 3, handR[0], handR[1], 6, COL.body);
+    seg(120, headY + 13, 120, shY, 5, COL.body);
+    ring(120, headY, 15, 5, COL.body);
+
+    if(phase < 0.16){
+      ring(120, 242, 26 - phase * 90, 3, COL.orange);
+      dot(kneeL[0], kneeL[1], 4, COL.orange);
+      dot(kneeR[0], kneeR[1], 4, COL.orange);
+    }
+  }
+
+  function draw(){
+    if(!state.playing) return;
+    var beatDur = 60 / state.bpm;
+    var elapsed = audio.currentTime - startTime;
+    var loopPos = ((elapsed / beatDur) % 8 + 8) % 8;
+    var beat = Math.floor(loopPos);
+    var phase = loopPos - beat;
+    setActiveBeat(beat);
+    drawFigure(phase);
+    raf = requestAnimationFrame(draw);
+  }
+
+  // ---------- 交互 ----------
+  playBtn.addEventListener('click', function(){
+    if(state.playing) stop(); else start();
+  });
+
+  bpmEl.addEventListener('input', function(){
+    state.bpm = Number(bpmEl.value);
+    bpmVal.textContent = String(state.bpm);
+  });
+  bpmEl.addEventListener('change', restart);
+
+  swingEl.addEventListener('input', function(){
+    state.swing = Number(swingEl.value);
+    swingVal.textContent = state.swing === 0 ? '直' : state.swing + '%';
+  });
+  swingEl.addEventListener('change', restart);
+
+  Object.keys(boxes).forEach(function(k){
+    boxes[k].addEventListener('change', function(){
+      state.layers[k] = boxes[k].checked;
+      restart();
+    });
+  });
+
+  var PRESETS = {
+    rhythm: {
+      layers: { click: true, hat: false, kick: false, snare: false, sync: false },
+      swing: 0,
+      hint: '听每拍一下，1 和 5 更重。跟着数 1–8，脚或头跟着点。'
+    },
+    accent: {
+      layers: { click: true, hat: true, kick: true, snare: true, sync: false },
+      swing: 0,
+      hint: '听：底鼓在 1、5，军鼓在 2、4、6、8。身体开始有上下。'
+    },
+    sync: {
+      layers: { click: false, hat: true, kick: true, snare: true, sync: true },
+      swing: 0,
+      hint: '听：底鼓跑到「拍与拍之间」，像有人从背后推了你一下。'
+    },
+    swing: {
+      layers: { click: false, hat: true, kick: true, snare: true, sync: true },
+      swing: 62,
+      hint: '听：八分音符变成「前长后短」，整个循环开始晃。'
+    }
+  };
+
+  function applyPreset(name){
+    var p = PRESETS[name];
+    if(!p) return;
+    Object.keys(boxes).forEach(function(k){
+      boxes[k].checked = !!p.layers[k];
+      state.layers[k] = boxes[k].checked;
+    });
+    state.swing = p.swing;
+    swingEl.value = String(p.swing);
+    swingVal.textContent = p.swing === 0 ? '直' : p.swing + '%';
+    hintEl.textContent = p.hint;
+    presetBtns.forEach(function(b){ b.classList.toggle('active', b.dataset.preset === name); });
+    restart();
+  }
+
+  presetBtns.forEach(function(b){
+    b.addEventListener('click', function(){ applyPreset(b.dataset.preset); });
+  });
+
+  // 初始静态画面
+  drawFigure(0);
+})();
+</script>
+</body>
+</html>

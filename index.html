@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>街舞 0 → 1 · 零基础入门地图</title>
+<style>
+  :root{
+    --bg:#0b0d12; --panel:#12161d; --panel2:#171c25; --line:#232a35;
+    --text:#e8ecf3; --muted:#8b95a7;
+    --orange:#ff7a45; --cyan:#4cc9f0; --yellow:#ffd166; --green:#7ee787;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    font-size:15.5px; line-height:1.75;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:28px 20px 60px}
+  a{color:var(--cyan); text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* Hero */
+  .hero{padding:40px 8px 26px}
+  .kicker{color:var(--orange); font-size:13px; letter-spacing:.18em; text-transform:uppercase}
+  .hero h1{
+    font-size:52px; line-height:1.1; margin:10px 0 12px;
+    background:linear-gradient(100deg,#ff7a45,#ffd166 42%,#4cc9f0);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{max-width:720px; color:var(--muted); margin:0 0 18px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    font-size:12.5px; padding:5px 12px; border-radius:999px;
+    border:1px solid var(--line); color:var(--muted); background:var(--panel);
+  }
+  .chip b{color:var(--text); font-weight:600}
+
+  /* Sections */
+  section{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px;
+    padding:32px; margin-bottom:22px; scroll-margin-top:24px;
+  }
+  h2{font-size:24px; margin:0 0 6px; display:flex; align-items:center; gap:12px}
+  h2 .num{
+    font-size:13px; color:var(--bg); background:var(--orange);
+    width:26px; height:26px; border-radius:8px; display:inline-flex;
+    align-items:center; justify-content:center; font-weight:700; flex:none;
+  }
+  .sub{color:var(--muted); margin:0 0 22px; font-size:14.5px}
+  h3{font-size:17px; margin:26px 0 10px}
+  h4{font-size:14.5px; margin:0 0 6px}
+
+  /* Tables */
+  .tbl-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:14px}
+  table{width:100%; border-collapse:collapse; font-size:14.5px; min-width:600px}
+  th{
+    text-align:left; color:var(--muted); font-weight:500; font-size:13px;
+    padding:12px 14px; border-bottom:1px solid var(--line); white-space:nowrap;
+    background:var(--panel2);
+  }
+  td{padding:12px 14px; border-bottom:1px solid rgba(35,42,53,.65); vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td:first-child{white-space:nowrap; font-weight:600}
+
+  /* Cards */
+  .grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(232px,1fr))}
+  .card{
+    background:var(--panel2); border:1px solid var(--line); border-radius:14px;
+    padding:18px 18px 16px;
+  }
+  .card h4{font-size:15.5px; margin-bottom:6px}
+  .card p{margin:0; font-size:13.8px; color:var(--muted); line-height:1.65}
+  .card .bpm{display:inline-block; font-size:12px; color:var(--cyan); margin-bottom:6px}
+  .card .tip{display:block; margin-top:8px; font-size:12.8px; color:var(--yellow)}
+
+  /* Notes */
+  .note{
+    border-left:3px solid var(--cyan); background:rgba(76,201,240,.06);
+    padding:14px 16px; border-radius:0 12px 12px 0; margin:18px 0 0;
+    font-size:14px; color:#c7d2e2;
+  }
+  .note.warn{border-left-color:var(--orange); background:rgba(255,122,69,.07)}
+  .note.ok{border-left-color:var(--green); background:rgba(126,231,135,.06)}
+  .note b{color:var(--text)}
+
+  /* Demo gifs */
+  .demo-grid{display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  figure.demo{
+    margin:0; background:var(--panel2); border:1px solid var(--line);
+    border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;
+  }
+  figure.demo img{width:100%; max-width:300px; margin:0 auto; border-radius:10px; display:block; background:#0f1117}
+  figure.demo.wide{grid-column:1 / -1}
+  figure.demo.wide img{max-width:100%}
+  figure.demo figcaption{font-size:13.5px; color:var(--muted); line-height:1.6}
+  figure.demo figcaption b{color:var(--text)}
+  .howto{font-size:12.8px; color:var(--yellow); margin:0}
+
+  /* Timeline */
+  .weeks{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); margin-top:14px}
+  .week{
+    border-left:3px solid var(--orange); background:rgba(255,122,69,.06);
+    border-radius:0 12px 12px 0; padding:14px 16px;
+  }
+  .week b{display:block; color:var(--orange); font-size:13px; letter-spacing:.06em}
+  .week h4{margin:4px 0 4px; font-size:15.5px}
+  .week p{margin:0; font-size:13.5px; color:var(--muted)}
+  .week .goal{color:var(--green); font-size:12.8px; display:block; margin-top:6px}
+
+  /* Lists */
+  ul.check{list-style:none; padding:0; margin:10px 0 0}
+  ul.check li{padding-left:26px; position:relative; margin-bottom:8px; font-size:14.5px}
+  ul.check li::before{content:"✓"; position:absolute; left:0; color:var(--green); font-weight:700}
+  ol.q{padding-left:22px; margin:10px 0 0}
+  ol.q li{margin-bottom:8px; font-size:14.5px}
+  ol.q li span{color:var(--muted); font-size:13.5px}
+
+  .footer{color:var(--muted); font-size:13px; text-align:center; padding:10px 0 0}
+  .footer b{color:var(--text)}
+
+  @media (max-width:720px){
+    .hero h1{font-size:38px}
+    section{padding:22px; border-radius:16px}
+    h2{font-size:21px}
+    .wrap{padding:18px 14px 44px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">Street Dance · Zero to One</div>
+    <h1>街舞 0 → 1</h1>
+    <p>零基础入门地图：先看懂舞蹈体系，再搞清楚 Hiphop 和 Kpop 的区别，然后用「通用舞蹈语法」打底，最后按 8 周路线开始练。</p>
+    <div class="chips">
+      <div class="chip"><b>9</b> 个街舞舞种</div>
+      <div class="chip"><b>Hiphop vs Kpop</b> 对比</div>
+      <div class="chip"><b>4</b> 张示意动图</div>
+      <div class="chip"><b>8</b> 周提速路线</div>
+      <div class="chip">怎么用好线下教练</div>
+    </div>
+  </header>
+
+  <div class="note warn">
+    <b>先说明：</b>页面里的 GIF 是我手绘的「示意动画」，只表达节奏、重心、部位这些结构；真实的发力质感、松弛感、身体细节，必须跟真人教练和视频学。
+  </div>
+
+  <!-- 1 -->
+  <section id="map">
+    <h2><span class="num">1</span>先看清地图：舞蹈体系怎么分</h2>
+    <p class="sub">舞蹈先按「训练体系」分大类，街舞是其中一个大类，内部再按音乐和发力方式分舞种。知道自己在学什么，才不会把编舞当成舞种。</p>
+
+    <h3>六个大类（先建立坐标）</h3>
+    <div class="grid">
+      <div class="card"><h4>芭蕾 Ballet</h4><p>西式舞蹈的「语法课」。开、绷、直、立是一切线条和控制的底子，很多舞种都会借它的训练方法。</p></div>
+      <div class="card"><h4>现代舞 / 当代舞</h4><p>从反芭蕾开始，重表达、呼吸和地面技术，强调「为什么动」。</p></div>
+      <div class="card"><h4>中国古典舞 / 民族民间舞</h4><p>身韵、呼吸、圆场，加上各地域的民族风格，体系完整。</p></div>
+      <div class="card"><h4>国标舞 Ballroom</h4><p>标准舞（华尔兹、探戈等）+ 拉丁舞，重双人配合和框架。</p></div>
+      <div class="card"><h4>爵士 Jazz</h4><p>剧场爵士、商业爵士，从百老汇到 MV 都有，线条和表现力并重。</p></div>
+      <div class="card"><h4>街舞 Street Dance</h4><p>嘻哈文化里的舞蹈部分（DJ、MC、涂鸦、Breaking + 知识）。下面细分。</p></div>
+    </div>
+
+    <h3>街舞内部：按「音乐 + 发力」分舞种</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>舞种</th><th>核心是什么</th><th>音乐（约）</th><th>零基础提示</th></tr></thead>
+        <tbody>
+          <tr><td>Hiphop</td><td>groove 律动 + party dance 步伐 + freestyle</td><td>Hip-hop / funk，80–110 BPM</td><td>先练 bounce，别急着学招式</td></tr>
+          <tr><td>Popping</td><td>肌肉瞬间收紧再放松（pop / hit），配合停格</td><td>funk，100–120 BPM</td><td>练「打点」，不是「发抖」</td></tr>
+          <tr><td>Locking</td><td>快速定格（lock）+ 夸张手臂 + 表演</td><td>funk（James Brown 系），100–120 BPM</td><td>动作要大、快、停得干净</td></tr>
+          <tr><td>Breaking</td><td>toprock / footwork / freeze / power move</td><td>breakbeat，110–130 BPM</td><td>先 toprock + 六步，护腕护膝</td></tr>
+          <tr><td>House</td><td>脚步为主 + jacking + 流畅连接</td><td>house，118–128 BPM</td><td>先练脚下耐力</td></tr>
+          <tr><td>Waacking</td><td>手臂快速甩动 + pose + 情绪表达</td><td>disco / funk，110–130 BPM</td><td>肩、肘、腕要松</td></tr>
+          <tr><td>Krump</td><td>爆发式发力 + 叙事（character）+ chest pop</td><td>krump，130–150 BPM</td><td>体能要求最高的之一</td></tr>
+          <tr><td>Dancehall</td><td>髋部律动 + 牙买加文化舞步</td><td>dancehall / reggae，90–110 BPM</td><td>胯的律动是核心</td></tr>
+          <tr><td>Jazz Funk</td><td>爵士的线条 + 街舞的力量，女团编舞常见</td><td>流行歌，100–130 BPM</td><td>常和 Hiphop 混着学</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>容易混的概念：</b>Urban Dance / Choreography 不是舞种，而是「为作品或视频编舞」的工作方式，会融合多个舞种。所以你看到一支「Hiphop 编舞」，它可能只是在 Hiphop 音乐上排的动作，不等于 Hiphop 基本功。比赛通常分 <b>battle</b>（即兴对舞）和 <b>齐舞 / 作品赛</b>。
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="hk">
+    <h2><span class="num">2</span>Hiphop 与 Kpop 到底差在哪</h2>
+    <p class="sub">一句话：Hiphop 是「舞种 + 文化」，Kpop 是「流行音乐产品的编舞」。两者不在同一个维度上，所以「哪个更难」这种问法本身就不成立。</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>Hiphop</th><th>Kpop（K-pop Dance）</th></tr></thead>
+        <tbody>
+          <tr><td>本质</td><td>一个舞种，也是嘻哈文化的一部分</td><td>流行音乐产业的编舞产物，是混合体：Jazz Funk、Hiphop、Waacking、Voguing 等都有</td></tr>
+          <tr><td>起源</td><td>1970 年代纽约布朗克斯，跟着 hip-hop 音乐成长</td><td>1990 年代韩国偶像工业，编舞服务于歌曲和舞台</td></tr>
+          <tr><td>音乐</td><td>Hip-hop / funk / soul，约 80–110 BPM</td><td>K-pop 流行歌，编舞跟着歌曲结构走</td></tr>
+          <tr><td>核心能力</td><td>groove、foundation、freestyle、音乐性</td><td>记动作、整齐度（刀群舞）、表现力、镜头感</td></tr>
+          <tr><td>学习方式</td><td>练基本功 + 元素组合 + 即兴</td><td>学成品编舞（routine），抠队形和细节</td></tr>
+          <tr><td>评价标准</td><td>有没有 groove、有没有个人味道</td><td>齐不齐、好不好看、表情管理到不到位</td></tr>
+          <tr><td>和对方的关系</td><td>是很多编舞的「原材料」</td><td>大量借用街舞元素，但为了整齐常把 groove 简化</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note ok">
+      <b>给零基础的结论：</b>先学 3 个月 Hiphop 打底（律动、isolation、基础步法），再学 Kpop 成品舞会快很多，而且动作不会「飘」。反过来直接学 Kpop，很容易变成只会背动作、换首歌就废。选 Kpop 当兴趣完全可以，但要清楚自己在练的是「编舞」而不是「舞种」。
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="theory">
+    <h2><span class="num">3</span>通用舞蹈知识：舞蹈也有「乐理」</h2>
+    <p class="sub">音乐有乐理（音高、节奏、和声、曲式），舞蹈也有一套跨舞种的通用语法。学任何舞种，下面这些都用得上。</p>
+
+    <div class="note warn">
+      <b>分不清节奏和律动？</b>打开 <a href="groove-lab.html">节奏 vs 律动 · 8 拍实验室</a>：在同一个 8 拍网格上逐层加重音、切分和摇摆，边听边看身体循环。
+    </div>
+
+    <h3>先做个类比：乐理 ↔ 舞蹈语法</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>乐理概念</th><th>舞蹈里的对应</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>音高 / 音阶</td><td>身体部位 + 8 个方位</td><td>决定「用什么部位、朝哪个方向动」</td></tr>
+          <tr><td>节奏 / 时值</td><td>拍点、8 拍、乐句</td><td>动作卡在拍上，还是拍与拍之间</td></tr>
+          <tr><td>力度 / 强弱</td><td>发力：hit 与 soft</td><td>重拍做重、弱拍收住，动作才有起伏</td></tr>
+          <tr><td>和声 / 织体</td><td>动作层次</td><td>同时做两件事：脚下 bounce + 手上 roll</td></tr>
+          <tr><td>曲式 / 段落</td><td>8×8 拍的结构</td><td>编舞按段落设计强弱和空间变化</td></tr>
+          <tr><td>音色</td><td>质感 texture</td><td>同一个动作可以爆、滑、顿、飘</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10 个通用基本功</h3>
+    <div class="grid">
+      <div class="card"><h4>1. 节拍与 8 拍</h4><p>4/4 拍里数 1–8，街舞几乎都按 8 拍记动作；一个动作段落常以 8×8 拍（64 拍）为单位。先能拍手数准 1–8，再学动作。</p></div>
+      <div class="card"><h4>2. 律动 Groove / Bounce</h4><p>身体持续「下沉—回弹」，是街舞的呼吸。分 down bounce（踩拍往下）和 up bounce（踩拍往上）。没有 groove，动作再对也像广播体操。</p></div>
+      <div class="card"><h4>3. 身体分离 Isolation</h4><p>头、颈、肩、胸、胯能独立移动，其他部位锁死。这是身体控制力的地基，所有舞种通用。</p></div>
+      <div class="card"><h4>4. 重心与转移</h4><p>动作稳不稳看重心：先移重心，脚再跟；每一步都要有「落地」的缓冲。重心飘，动作就散。</p></div>
+      <div class="card"><h4>5. 框架与线条 Frame</h4><p>手臂角度、身体朝向、延伸方向。框架决定「看起来像不像」，镜子里的定格 3 秒最能暴露问题。</p></div>
+      <div class="card"><h4>6. 发力与质感 Texture</h4><p>同个动作可以做得爆、柔、顿、滑。hit 是爆发后立刻停，wave 是力量沿身体传导，roll 是圆滑过渡。</p></div>
+      <div class="card"><h4>7. 方向与空间</h4><p>8 个方位（前后左右 + 4 个斜角）、level（高/中/低）、travel（位移）。编舞好看，很大程度是方向和层次在变。</p></div>
+      <div class="card"><h4>8. 呼吸</h4><p>发力时呼气，延伸时吸气。不会呼吸就会「憋着跳」，两分钟就累，动作也发紧。</p></div>
+      <div class="card"><h4>9. 音乐性 Musicality</h4><p>用身体翻译音乐层次：鼓点对应 hit，贝斯对应 groove，旋律对应 wave 和延伸，人声和音效对应表情与停顿。</p></div>
+      <div class="card"><h4>10. 镜像与复盘</h4><p>对着镜子学时左右是反的；记动作记「拍点 + 方向 + 左右」，别死记手的形状。每周录一次视频对比。</p></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="gifs">
+    <h2><span class="num">4</span>看动图，建立身体感觉</h2>
+    <p class="sub">下面 4 张动图对应上面最核心的 4 件事。每张图下面写了「怎么练」，可以跟着做。</p>
+
+    <div class="demo-grid">
+      <figure class="demo">
+        <img src="gifs/bounce.gif" alt="Bounce 律动示意动图">
+        <figcaption><b>① Bounce 律动</b><br>身体每拍「下沉—回弹」一次，橙点是落地瞬间。这是 Hiphop 的呼吸。</figcaption>
+        <p class="howto">练法：90–100 BPM 一首歌，脚不动，只做身体上下；再左右换重心；每次一整首。</p>
+      </figure>
+
+      <figure class="demo">
+        <img src="gifs/weight-shift.gif" alt="重心转移示意动图">
+        <figcaption><b>② 重心转移</b><br>橙色虚线是重心投影：胯移到哪，重心就在哪，肩膀反向留一点。</figcaption>
+        <p class="howto">练法：左右侧步，落地瞬间膝盖缓冲，肩膀保持水平，别跟着歪。</p>
+      </figure>
+
+      <figure class="demo">
+        <img src="gifs/isolation.gif" alt="Isolation 身体分离示意动图">
+        <figcaption><b>③ Isolation 身体分离</b><br>只有头在动，肩线和胯线保持不动。能锁住，身体才算「听话」。</figcaption>
+        <p class="howto">练法：头/肩/胸/胯各 1 分钟单向移动，再练两个部位反向组合。</p>
+      </figure>
+
+      <figure class="demo wide">
+        <img src="gifs/count8.gif" alt="8 拍数拍示意动图">
+        <figcaption><b>④ 8 拍与重拍</b><br>100 BPM，一拍一个圆点；第 1、5 拍是重拍（橙色）。街舞按 8 拍记动作。</figcaption>
+        <p class="howto">练法：放歌拍手数 1–8，重拍拍重；能稳定找到「1」之后，再往动作里套。</p>
+      </figure>
+    </div>
+
+    <div class="note">
+      <b>身体部位速记：</b>头 head · 颈 neck · 肩 shoulder · 胸 chest · 胯 hip · 膝盖 knee · 脚踝 ankle。isolation 就是让它们「分家」，groove 是让它们「一起呼吸」。
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="plan">
+    <h2><span class="num">5</span>8 周提速路线</h2>
+    <p class="sub">前提：每周 2 次线下课 + 每天 20 分钟基本功 + 每周录一次视频。目标先定一个「可检验」的，别定「变厉害」。</p>
+
+    <div class="note">
+      <b>目标示例：</b>8 周后能跟 90 BPM 的歌 freestyle 30 秒不空白；或者不看镜子完整跳完一支 60–90 秒的简单 routine。二选一，写下来。
+    </div>
+
+    <h3>每天 20 分钟菜单</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>时间</th><th>练什么</th><th>要点</th></tr></thead>
+        <tbody>
+          <tr><td>3 min</td><td>动态热身：踝、膝、髋、肩、颈绕环 + 原地小跳</td><td>先给关节「上油」，别省</td></tr>
+          <tr><td>5 min</td><td>Groove：一首歌只练一个律动（bounce / rock）</td><td>BPM 90 起，稳了再上 100</td></tr>
+          <tr><td>5 min</td><td>Isolation：头/肩/胸/胯各 1 分钟 + 1 个组合</td><td>动一个部位时，其他部位锁死</td></tr>
+          <tr><td>5 min</td><td>Foundation：本周学的步法左右各 10 次</td><td>慢速做对，再加速</td></tr>
+          <tr><td>2 min</td><td>Freestyle：只用本周学的元素跟音乐</td><td>允许丑，不许停</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="weeks">
+      <div class="week"><b>WEEK 1–2</b><h4>打地基</h4><p>数 8 拍、bounce、头/肩 isolation。</p><span class="goal">里程碑：跟 90–100 BPM 稳定 bounce 8 拍</span></div>
+      <div class="week"><b>WEEK 3–4</b><h4>加零件</h4><p>4–6 个基础步法（running man、heel toe、kick step、cross step 等）+ 胸/胯 isolation。</p><span class="goal">里程碑：8 拍组合 + 方向变化</span></div>
+      <div class="week"><b>WEEK 5–6</b><h4>出成品</h4><p>学第一支 60–90 秒的简单 routine，抠拍点和方向。</p><span class="goal">里程碑：不看镜子完成 80%，能跟原曲</span></div>
+      <div class="week"><b>WEEK 7–8</b><h4>能即兴</h4><p>用 3–5 个元素自由组合，练 freestyle，录像复盘。</p><span class="goal">里程碑：30 秒不空白，重拍踩得住</span></div>
+    </div>
+
+    <div class="note">
+      <b>每周复盘 3 问：</b>拍子准吗？重心稳吗？动作幅度够吗？看自己的视频回答，别靠感觉。
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="coach">
+    <h2><span class="num">6</span>怎么用好线下教练</h2>
+    <p class="sub">教练最值钱的不是「教动作」，而是三件事：实时纠错（发力点、重心、角度）、体系（先基础后成品）、反馈（告诉你错在哪）。把这三点用满。</p>
+
+    <h3>上课的 5 个动作</h3>
+    <ul class="check">
+      <li>提前 10 分钟到场，自己热身，别把课上时间浪费在热身。</li>
+      <li>站前排、靠镜子，盯教练的「重心和发力」，而不是手的形状。</li>
+      <li>记动作记「拍点 + 方向 + 左右」，不要死记姿势。</li>
+      <li>下课前让教练留 1 个回家作业：1 个基础 + 1 个你的薄弱点。</li>
+      <li>48 小时内复习，并录视频对比教练的示范。</li>
+    </ul>
+
+    <h3>报名前问教练的 10 个问题</h3>
+    <ol class="q">
+      <li>零基础班一周几次？有没有分级课程？</li>
+      <li>课上练 foundation / groove 吗，还是只教成品舞？<span>（只教成品舞的班，零基础慎选）</span></li>
+      <li>您主攻哪个风格？建议我先学哪个？</li>
+      <li>每节课多少人？能逐个纠错吗？<span>（建议 ≤15 人）</span></li>
+      <li>课后有练习作业或示范视频吗？</li>
+      <li>课上有 freestyle / cypher 环节吗？</li>
+      <li>我膝盖 / 腰 / 体能一般，哪些动作要先避开？</li>
+      <li>建议我每周上几次课、回家练多久？</li>
+      <li>3 个月我能到什么水平？给我一个可检验的目标。</li>
+      <li>有没有适合我当前 BPM 的练习歌单？</li>
+    </ol>
+
+    <div class="note">
+      <b>试课看三件事：</b>热身是否充分；教练讲不讲重心和发力（而不是只喊「再来一遍」）；会不会逐个看你、给你改。
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section id="pitfall">
+    <h2><span class="num">7</span>零基础最容易踩的 6 个坑</h2>
+    <div class="grid">
+      <div class="card"><h4>只学成品舞</h4><p>动作像背课文，换首歌就废。成品舞是「考试」，基本功才是「课本」。</p></div>
+      <div class="card"><h4>一上来追大动作</h4><p>重心没打好就甩大动作，看起来散，还容易伤关节。</p></div>
+      <div class="card"><h4>只对着镜子练</h4><p>镜子会美化正面。手机固定机位录像，才知道自己真实的样子。</p></div>
+      <div class="card"><h4>不热身、不拉伸</h4><p>膝、腰、手腕是高发区（Breaking 尤其）。热身 10 分钟是底线。</p></div>
+      <div class="card"><h4>同时开三个舞种</h4><p>前 3 个月先专注 Hiphop 打底，后面再扩展会快得多。</p></div>
+      <div class="card"><h4>用时长感动自己</h4><p>20 分钟带脑子练 > 2 小时机械重复。每个动作都要知道「为什么对」。</p></div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section id="res">
+    <h2><span class="num">8</span>跟练资源与术语速查</h2>
+    <p class="sub">B 站这几个视频标题就是对口的基础课，建议按「律动 → isolation → 完整入门课」的顺序看。看视频时别只跟手，先跟脚下的拍子。</p>
+
+    <h3>律动 / Bounce</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>资源</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://www.bilibili.com/video/BV1A9UVBeEn1/" target="_blank" rel="noopener">【从 0 开始学 Hiphop】第一期：Bounce</a></td><td>B 站系列课，从最基础的 bounce 讲起</td></tr>
+          <tr><td><a href="https://www.bilibili.com/video/BV1b5QQBxEYV" target="_blank" rel="noopener">零基础跟练第四天：bounce 的移动方式</a></td><td>原地会了之后，练 bounce 带位移</td></tr>
+          <tr><td><a href="https://post.m.smzdm.com/zz/p/ae557z73/" target="_blank" rel="noopener">入门律动 Bounce：身体各部位都能做</a></td><td>图文 + 动图讲解，适合先建立概念</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Isolation</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>资源</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://www.bilibili.com/video/BV1Z4qaByE84" target="_blank" rel="noopener">1 分钟学会胸的水平左右 isolation</a></td><td>胸部单轴移动，最短的入门切口</td></tr>
+          <tr><td><a href="https://www.bilibili.com/video/BV1TLf4BPEWc" target="_blank" rel="noopener">好看动作的基础：躯干 isolation 完全指南</a></td><td>系统讲躯干分离，信息密度高</td></tr>
+          <tr><td><a href="https://www.bilibili.com/video/BV1eJziBXEVn" target="_blank" rel="noopener">很多舞者都会忽略的 isolation 细节</a></td><td>纠正「看起来在动、其实没锁住」</td></tr>
+          <tr><td><a href="https://www.bilibili.com/video/BV1vZ4y1R7vp" target="_blank" rel="noopener">舞蹈基本功 isolation 第二期</a></td><td>进阶组合练习</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>完整入门课 / 延伸阅读</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>资源</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://www.bilibili.com/video/BV1eJ4m1A7ZC" target="_blank" rel="noopener">临海市文化馆桃蹊学堂：HipHop 课程</a></td><td>体系化的公开课，适合系统过一遍</td></tr>
+          <tr><td><a href="https://krushdancetw.com/blog-hiphop-beginners-guide/" target="_blank" rel="noopener">Hip Hop 入门指南：零基础跳出 Groove</a></td><td>文字版入门思路（繁体）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <b>自己搜的关键词：</b>B 站 / 抖音搜「hiphop 零基础 bounce 跟练」「isolation 躯干 教学」「hiphop foundation 元素」，优先选 5–15 分钟的跟练视频；搜「hiphop battle」看高手怎么用基础元素即兴，比看成品舞编舞更有用。
+    </div>
+
+    <h3>术语速查</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>术语</th><th>意思</th><th>术语</th><th>意思</th></tr></thead>
+        <tbody>
+          <tr><td>routine</td><td>成品舞段</td><td>freestyle</td><td>即兴跳</td></tr>
+          <tr><td>foundation</td><td>基本功 / 基础元素</td><td>cypher</td><td>围圈轮流跳</td></tr>
+          <tr><td>battle</td><td>即兴对舞比赛</td><td>crew</td><td>舞团</td></tr>
+          <tr><td>choreography</td><td>编舞</td><td>musicality</td><td>音乐性</td></tr>
+          <tr><td>groove</td><td>律动</td><td>bounce</td><td>上下律动</td></tr>
+          <tr><td>isolation</td><td>身体分离</td><td>texture</td><td>动作质感</td></tr>
+          <tr><td>hit / pop</td><td>爆发打点</td><td>wave</td><td>电流式传导</td></tr>
+          <tr><td>level</td><td>动作高度层次</td><td>travel</td><td>位移</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="footer">
+    <b>街舞 0 → 1</b> · 本地静态页，无外部依赖 · 动图为示意，真实质感以教练示范为准<br>
+    生成脚本：<code>tools/make-gifs.js</code>（改完重跑 <code>node tools/make-gifs.js</code> 即可更新动图）
+  </div>
+
+</div>
+</body>
+</html>
