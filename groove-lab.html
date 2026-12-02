@@ -237,7 +237,7 @@
 
   <section id="lab">
     <h2><span class="num">3</span>8 拍实验室：边听边看</h2>
-    <p class="sub">点击播放，从「纯节奏」开始，然后按顺序点四个预设。每个预设听 8–16 秒，注意身体有没有开始想动。</p>
+    <p class="sub">点击播放会听到完整的基本律动；想只听最干净的拍子，点「① 纯节奏」，再按 ②③④ 逐层加。每个预设听 8–16 秒，注意身体有没有开始想动。</p>
 
     <div class="lab">
       <div class="controls">
@@ -253,29 +253,29 @@
       </div>
 
       <div class="presets" id="presets">
-        <button class="preset active" data-preset="rhythm">① 纯节奏</button>
-        <button class="preset" data-preset="accent">② 加重拍</button>
+        <button class="preset" data-preset="rhythm">① 纯节奏</button>
+        <button class="preset active" data-preset="accent">② 加重拍</button>
         <button class="preset" data-preset="sync">③ 加切分</button>
         <button class="preset" data-preset="swing">④ 摇摆律动</button>
       </div>
 
       <div class="layers">
         <label><input type="checkbox" id="l-click" checked> 节拍器（数拍）</label>
-        <label><input type="checkbox" id="l-hat"> Hi-hat（8 分）</label>
-        <label><input type="checkbox" id="l-kick"> 底鼓 Kick</label>
-        <label><input type="checkbox" id="l-snare"> 军鼓 Snare（2/4/6/8）</label>
+        <label><input type="checkbox" id="l-hat" checked> Hi-hat（8 分）</label>
+        <label><input type="checkbox" id="l-kick" checked> 底鼓 Kick</label>
+        <label><input type="checkbox" id="l-snare" checked> 军鼓 Snare（2/4/6/8）</label>
         <label><input type="checkbox" id="l-sync"> 切分 Kick（拍与拍之间）</label>
       </div>
 
       <div class="stage">
         <div class="beats" id="beats"></div>
         <canvas id="dancer"></canvas>
-        <p class="hint" id="hint">听每拍一下，1 和 5 更重。跟着数 1–8，脚或头跟着点。</p>
+        <p class="hint" id="hint">听：底鼓在 1、5，军鼓在 2、4、6、8。身体跟着上下，先找稳定。</p>
       </div>
     </div>
 
     <div class="note">
-      <b>建议听法：</b>先用「纯节奏」把 1–8 数稳；再加「加重拍」，听军鼓落在 2、4、6、8；再加「Hi-hat」，身体开始有上下；然后「切分」，听底鼓跑到拍与拍之间；最后拉「摇摆」，同样的音符变成前长后短。整套下来，你就把律动拆完了。
+      <b>建议听法：</b>先点「① 纯节奏」把 1–8 数稳；再点「② 加重拍」，听军鼓落在 2、4、6、8；再加「③ 切分」，听底鼓跑到拍与拍之间；最后拉「摇摆」，同样的音符变成前长后短。整套下来，你就把律动拆完了。
     </div>
   </section>
 
@@ -347,11 +347,14 @@
 
   var state = {
     playing: false, bpm: 92, swing: 0,
-    layers: { click: true, hat: false, kick: false, snare: false, sync: false }
+    layers: { click: true, hat: true, kick: true, snare: true, sync: false }
   };
 
-  var audio = null, master = null, noiseBuf = null;
+  var audio = null, master = null, noiseBuf = null, bus = null;
   var startTime = 0, nextSlotTime = 0, nextSlotIndex = 0, timer = null, raf = null;
+
+  // 后台/省电模式下定时器会被节流到约 1 次/秒；前瞻必须大于这个间隔，否则音符会排到过去时间而断音。
+  var LOOKAHEAD = 1.5, SCHED_MS = 120;
 
   var playBtn = document.getElementById('playBtn');
   var bpmEl = document.getElementById('bpm');
@@ -394,6 +397,26 @@
     return buf;
   }
 
+  // 每次播放用一条独立的 bus；停止/重启时把旧 bus 静音并断开，清掉已排程的尾音。
+  function openBus(){
+    closeBus();
+    bus = audio.createGain();
+    bus.gain.value = 1;
+    bus.connect(master);
+  }
+
+  function closeBus(){
+    if(!bus) return;
+    var old = bus;
+    bus = null;
+    try{
+      old.gain.setTargetAtTime(0.0001, audio.currentTime, 0.008);
+    }catch(e){
+      old.gain.value = 0;
+    }
+    setTimeout(function(){ try{ old.disconnect(); }catch(e){} }, 120);
+  }
+
   function env(g, t, peak, attack, decay){
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(peak, t + attack);
@@ -405,7 +428,7 @@
     o.type = 'square';
     o.frequency.setValueAtTime(accent ? 1500 : 1000, t);
     env(g, t, accent ? 0.32 : 0.16, 0.001, 0.05);
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(bus);
     o.start(t); o.stop(t + 0.08);
   }
 
@@ -415,7 +438,7 @@
     o.frequency.setValueAtTime(140, t);
     o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
     env(g, t, 0.9, 0.002, 0.22);
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(bus);
     o.start(t); o.stop(t + 0.3);
   }
 
@@ -426,13 +449,13 @@
     bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.9;
     var g = audio.createGain();
     env(g, t, 0.5, 0.001, 0.14);
-    src.connect(bp); bp.connect(g); g.connect(master);
+    src.connect(bp); bp.connect(g); g.connect(bus);
     src.start(t); src.stop(t + 0.2);
 
     var o = audio.createOscillator(), og = audio.createGain();
     o.type = 'triangle'; o.frequency.value = 190;
     env(og, t, 0.22, 0.001, 0.07);
-    o.connect(og); og.connect(master);
+    o.connect(og); og.connect(bus);
     o.start(t); o.stop(t + 0.12);
   }
 
@@ -443,14 +466,14 @@
     hp.type = 'highpass'; hp.frequency.value = 7000;
     var g = audio.createGain();
     env(g, t, isOff ? 0.07 : 0.12, 0.001, 0.03);
-    src.connect(hp); hp.connect(g); g.connect(master);
+    src.connect(hp); hp.connect(g); g.connect(bus);
     src.start(t); src.stop(t + 0.06);
   }
 
   // ---------- 调度：8 拍 = 16 个八分音符槽 ----------
   function schedule(){
     var beatDur = 60 / state.bpm;
-    while(nextSlotTime < audio.currentTime + 0.2){
+    while(nextSlotTime < audio.currentTime + LOOKAHEAD){
       var rel = nextSlotIndex % 16;
       var beat = rel >> 1;
       var isOff = (rel % 2) === 1;
@@ -472,12 +495,14 @@
 
   function start(){
     ensureAudio();
+    openBus();
     state.playing = true;
     startTime = audio.currentTime + 0.12;
     nextSlotTime = startTime;
     nextSlotIndex = 0;
+    schedule();
     clearInterval(timer);
-    timer = setInterval(schedule, 25);
+    timer = setInterval(schedule, SCHED_MS);
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(draw);
     playBtn.textContent = '■ 停止';
@@ -488,6 +513,7 @@
     state.playing = false;
     clearInterval(timer); timer = null;
     cancelAnimationFrame(raf); raf = null;
+    closeBus();
     playBtn.textContent = '▶ 播放';
     playBtn.classList.remove('on');
     setActiveBeat(-1);
