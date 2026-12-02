@@ -38,6 +38,28 @@
   }
   .chip b{color:var(--text); font-weight:600}
 
+  /* Lab entry */
+  .lab-entry{
+    display:flex; align-items:center; gap:16px; margin:6px 0 18px; padding:16px 20px;
+    background:linear-gradient(120deg,rgba(255,122,69,.15),rgba(76,201,240,.12));
+    border:1px solid rgba(255,122,69,.45); border-radius:16px;
+    transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .lab-entry:hover{transform:translateY(-2px); border-color:var(--orange); box-shadow:0 12px 30px rgba(0,0,0,.3); text-decoration:none}
+  .lab-entry .ico{
+    flex:none; width:46px; height:46px; border-radius:12px; display:grid; place-items:center;
+    background:rgba(255,122,69,.18); color:var(--orange);
+  }
+  .lab-entry .ico svg{width:25px; height:25px}
+  .lab-entry .txt{flex:1; min-width:0}
+  .lab-entry b{display:block; font-size:16.5px; color:var(--text)}
+  .lab-entry span{display:block; font-size:13.5px; color:var(--muted); margin-top:2px}
+  .lab-entry .go{flex:none; font-size:13.5px; color:var(--orange); font-weight:600; white-space:nowrap}
+  @media (max-width:560px){
+    .lab-entry{gap:12px; padding:14px 16px}
+    .lab-entry .go{display:none}
+  }
+
   /* Sections */
   section{
     background:var(--panel); border:1px solid var(--line); border-radius:20px;
@@ -145,6 +167,19 @@
       <div class="chip">怎么用好线下教练</div>
     </div>
   </header>
+
+  <a class="lab-entry" href="groove-lab.html">
+    <span class="ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12h3l2.5-6 4 12 2.5-6H21"/>
+      </svg>
+    </span>
+    <span class="txt">
+      <b>节奏 vs 律动 · 8 拍实验室</b>
+      <span>在同一个 8 拍网格上逐层加重音、切分和摇摆，边听边看身体怎么动。</span>
+    </span>
+    <span class="go">打开实验室 →</span>
+  </a>
 
   <div class="note warn">
     <b>先说明：</b>页面里的 GIF 是我手绘的「示意动画」，只表达节奏、重心、部位这些结构；真实的发力质感、松弛感、身体细节，必须跟真人教练和视频学。
